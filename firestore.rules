@@ -1,0 +1,259 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened global primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'treamx.png@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isSafeUrlOrEmpty(val, maxLen) {
+      return val is string && val.size() <= maxLen && (
+        val == '' ||
+        val.matches('^https://.*') ||
+        val.matches('^http://.*') ||
+        val.matches('^/uploads/.*') ||
+        val.matches('^/src/assets/.*') ||
+        val.matches('^/assets/.*')
+      );
+    }
+
+    function isValidGrade(g) {
+      return g is string && g.size() <= 16 && (g == 'Grade 10' || g == 'Grade 11');
+    }
+
+    function isValidMonth(m) {
+      return m is string && m.size() <= 16 && m in [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+    }
+
+    function isValidYear(y) {
+      return y is string && y.size() == 4 && y.matches('^[0-9]{4}$');
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll([
+        'studentId', 'fullName', 'phoneNumber', 'normalizedPhoneNumber',
+        'grade', 'academicYear', 'accountStatus', 'authUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'studentId', 'fullName', 'phoneNumber', 'normalizedPhoneNumber',
+        'grade', 'academicYear', 'accountStatus', 'authUid', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.studentId)
+      && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+      && data.phoneNumber is string && data.phoneNumber.size() >= 9 && data.phoneNumber.size() <= 20
+      && data.normalizedPhoneNumber is string && data.normalizedPhoneNumber.size() == 12 && data.normalizedPhoneNumber.matches('^\\+94[0-9]{9}$')
+      && isValidGrade(data.grade)
+      && isValidYear(data.academicYear)
+      && data.accountStatus is string && data.accountStatus.size() <= 16 && (data.accountStatus == 'Active' || data.accountStatus == 'Suspended')
+      && isValidId(data.authUid)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidRecording(data) {
+      return data.keys().hasAll([
+        'recordingId', 'title', 'grade', 'month', 'academicYear',
+        'lessonDate', 'videoAssetId', 'description', 'thumbnailUrl',
+        'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'recordingId', 'title', 'grade', 'month', 'academicYear',
+        'lessonDate', 'videoAssetId', 'description', 'thumbnailUrl',
+        'status', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.recordingId)
+      && data.title is string && data.title.size() >= 2 && data.title.size() <= 180
+      && isValidGrade(data.grade)
+      && isValidMonth(data.month)
+      && isValidYear(data.academicYear)
+      && data.lessonDate is string && data.lessonDate.size() == 10 && data.lessonDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+      && isValidId(data.videoAssetId)
+      && data.description is string && data.description.size() <= 1500
+      && isSafeUrlOrEmpty(data.thumbnailUrl, 600)
+      && data.status is string && data.status.size() <= 16 && (data.status == 'Draft' || data.status == 'Published')
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['adminId', 'email', 'role', 'createdAt'])
+      && data.keys().hasOnly(['adminId', 'email', 'role', 'createdAt'])
+      && isValidId(data.adminId)
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 200
+      && data.role is string && data.role.size() <= 16 && (data.role == 'admin' || data.role == 'superadmin')
+      && data.createdAt is timestamp;
+    }
+
+    function isValidAcademicYear(data) {
+      return data.keys().hasAll(['yearId', 'label', 'isActive', 'createdAt', 'updatedAt'])
+      && data.keys().hasOnly(['yearId', 'label', 'isActive', 'createdAt', 'updatedAt'])
+      && isValidYear(data.yearId)
+      && data.label is string && data.label.size() >= 2 && data.label.size() <= 40
+      && data.isActive is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidWebsiteSettings(data) {
+      return data.keys().hasAll([
+        'websiteName', 'headlineSinhala', 'teacherName', 'teacherQualifications',
+        'university', 'teacherPhotoUrl', 'joinClassUrl', 'whatsappNumber',
+        'contactPhone', 'facebookUrl', 'youtubeUrl', 'classDescription', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'websiteName', 'headlineSinhala', 'teacherName', 'teacherQualifications',
+        'university', 'teacherPhotoUrl', 'joinClassUrl', 'whatsappNumber',
+        'contactPhone', 'facebookUrl', 'youtubeUrl', 'classDescription', 'updatedAt'
+      ])
+      && data.websiteName is string && data.websiteName.size() >= 2 && data.websiteName.size() <= 80
+      && data.headlineSinhala is string && data.headlineSinhala.size() <= 160
+      && data.teacherName is string && data.teacherName.size() <= 120
+      && data.teacherQualifications is string && data.teacherQualifications.size() <= 240
+      && data.university is string && data.university.size() <= 160
+      && isSafeUrlOrEmpty(data.teacherPhotoUrl, 600)
+      && isSafeUrlOrEmpty(data.joinClassUrl, 600)
+      && data.whatsappNumber is string && data.whatsappNumber.size() <= 32
+      && data.contactPhone is string && data.contactPhone.size() <= 32
+      && isSafeUrlOrEmpty(data.facebookUrl, 400)
+      && isSafeUrlOrEmpty(data.youtubeUrl, 400)
+      && data.classDescription is string && data.classDescription.size() <= 800
+      && data.updatedAt is timestamp;
+    }
+
+    // STUDENTS: strictly admin-only PII isolation; no password hashes stored here.
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(studentId)
+        && isAdmin()
+        && isValidStudent(incoming())
+        && incoming().studentId == studentId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(studentId)
+        && isValidStudent(incoming())
+        && isAdmin()
+        && incoming().studentId == existing().studentId
+        && incoming().authUid == existing().authUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'phoneNumber', 'normalizedPhoneNumber', 'grade',
+          'academicYear', 'accountStatus', 'updatedAt'
+        ]);
+      allow delete: if isValidId(studentId) && isAdmin();
+    }
+
+    // RECORDINGS: metadata only (no private video URLs); strictly admin-managed.
+    match /recordings/{recordingId} {
+      allow get: if isValidId(recordingId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(recordingId)
+        && isAdmin()
+        && isValidRecording(incoming())
+        && incoming().recordingId == recordingId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(recordingId)
+        && isValidRecording(incoming())
+        && isAdmin()
+        && incoming().recordingId == existing().recordingId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'grade', 'month', 'academicYear', 'lessonDate',
+          'videoAssetId', 'description', 'thumbnailUrl', 'status', 'updatedAt'
+        ]);
+      allow delete: if isValidId(recordingId) && isAdmin();
+    }
+
+    // ADMINS: read own doc or admin; write strictly admin.
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isAdmin() || (isVerifiedUser() && request.auth.uid == adminId));
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId)
+        && isAdmin()
+        && isValidAdmin(incoming())
+        && incoming().adminId == adminId
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(adminId)
+        && isValidAdmin(incoming())
+        && isAdmin()
+        && incoming().adminId == existing().adminId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isValidId(adminId) && isAdmin();
+    }
+
+    // ACADEMIC YEARS: admin-managed catalog.
+    match /academicYears/{yearId} {
+      allow get: if isValidYear(yearId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidYear(yearId)
+        && isAdmin()
+        && isValidAcademicYear(incoming())
+        && incoming().yearId == yearId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidYear(yearId)
+        && isValidAcademicYear(incoming())
+        && isAdmin()
+        && incoming().yearId == existing().yearId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'isActive', 'updatedAt']);
+      allow delete: if isValidYear(yearId) && isAdmin();
+    }
+
+    // WEBSITE SETTINGS: only 'public' doc is publicly readable; admin-only writes.
+    match /websiteSettings/{settingId} {
+      allow get: if settingId == 'public';
+      allow list: if isAdmin();
+      allow create: if settingId == 'public'
+        && isAdmin()
+        && isValidWebsiteSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if settingId == 'public'
+        && isValidWebsiteSettings(incoming())
+        && isAdmin()
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'websiteName', 'headlineSinhala', 'teacherName', 'teacherQualifications',
+          'university', 'teacherPhotoUrl', 'joinClassUrl', 'whatsappNumber',
+          'contactPhone', 'facebookUrl', 'youtubeUrl', 'classDescription', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}

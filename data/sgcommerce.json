@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "adminCredential": null,
+  "websiteSettings": {
+    "websiteName": "SG COMMERCE",
+    "headlineSinhala": "ලංකාවේ විශාලතම Commerce පන්තිය",
+    "teacherName": "SG Commerce Lead Tutor",
+    "teacherQualifications": "B.Com (Special) · Postgraduate Dip. in Education",
+    "university": "University of Sri Jayewardenepura",
+    "teacherPhotoUrl": "/assets/aistudio/sg-teacher-portrait.webp",
+    "joinClassUrl": "",
+    "whatsappNumber": "+94770000000",
+    "contactPhone": "+94 77 000 0000",
+    "facebookUrl": "https://facebook.com",
+    "youtubeUrl": "https://youtube.com",
+    "classDescription": "G.C.E. සාමාන්‍ය පෙළ ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යයනය (O/L Commerce) සඳහා විශිෂ්ටත්වයට මඟපෙන්වන සිංහල මාධ්‍ය ඔන්ලයින් පන්තිය.",
+    "updatedAt": "2026-12-30T03:59:37.580Z"
+  },
+  "academicYears": [
+    {
+      "yearId": "2025",
+      "label": "2025",
+      "isActive": true,
+      "createdAt": "2026-12-30T03:36:13.270Z",
+      "updatedAt": "2026-12-30T03:36:13.270Z"
+    },
+    {
+      "yearId": "2026",
+      "label": "2026",
+      "isActive": true,
+      "createdAt": "2026-12-30T03:36:13.270Z",
+      "updatedAt": "2026-12-30T03:36:13.270Z"
+    },
+    {
+      "yearId": "2027",
+      "label": "2027",
+      "isActive": true,
+      "createdAt": "2026-12-30T03:36:13.270Z",
+      "updatedAt": "2026-12-30T03:36:13.270Z"
+    }
+  ],
+  "students": [],
+  "recordings": [],
+  "videoVault": {},
+  "sessions": []
+}

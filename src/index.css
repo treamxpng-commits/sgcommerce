@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sg-white: #ffffff;
+  --color-sg-ice: #f2f7ff;
+  --color-sg-royal: #1765d1;
+  --color-sg-royal-dark: #114ea3;
+  --color-sg-gold: #e5b52d;
+  --color-sg-gold-bright: #f2c94c;
+  --color-sg-gold-deep: #b8820b;
+  --color-sg-navy: #151c2c;
+  --color-sg-grey: #f5f6f8;
+  --font-display: "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif;
+  --font-sinhala: "Noto Sans Sinhala", "Plus Jakarta Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-display);
+    color: var(--color-sg-navy);
+    background-color: var(--color-sg-white);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: hidden;
+    margin: 0;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: var(--color-sg-royal);
+  }
+}
+
+.sg-gold-gradient-text {
+  background: linear-gradient(135deg, #f3ca4d 0%, #e5b52d 42%, #c1870d 78%, #9e6b06 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sg-gold-button {
+  background: linear-gradient(135deg, #f5ce54 0%, #e5b52d 60%, #d49c1a 100%);
+  box-shadow: 0 10px 26px -10px rgba(201, 146, 16, 0.55);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sg-gold-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -12px rgba(201, 146, 16, 0.7);
+  filter: brightness(1.03);
+}
+
+.sg-gold-button:active {
+  transform: translateY(0);
+}
+
+.sg-royal-button {
+  background-color: #1765d1;
+  box-shadow: 0 10px 24px -10px rgba(23, 101, 209, 0.45);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sg-royal-button:hover {
+  background-color: #114ea3;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -12px rgba(23, 101, 209, 0.55);
+}
+
+.sg-royal-button:active {
+  transform: translateY(0);
+}
+
+.sg-hero-bg {
+  background: radial-gradient(circle at 82% 28%, rgba(23, 101, 209, 0.08) 0%, rgba(242, 247, 255, 0.7) 42%, #ffffff 78%);
+}
+
+.sg-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .sg-gold-button,
+  .sg-royal-button {
+    transition: none;
+  }
+}

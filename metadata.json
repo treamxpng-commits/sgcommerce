@@ -1,0 +1,6 @@
+{
+  "name": "SG COMMERCE",
+  "description": "Sri Lankan G.C.E. O/L Commerce Sinhala-medium online tuition platform with public website, secure admin dashboard, and private Grade 10 & 11 student recording portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
